@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Tracking Assistant</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div
+                style="display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: 0.5rem; position: relative;">
+                <div
+                    style="background: linear-gradient(135deg, #F97316, #EA580C); color: white; border-radius: 8px; padding: 6px 14px; font-family: 'Inter', sans-serif; font-weight: 800; font-size: 1.4rem; letter-spacing: 1px; box-shadow: 0 4px 10px rgba(234, 88, 12, 0.25);">
+                    ISRD</div>
+                <h1 style="color: #172B4D; font-size: 2.2rem; margin: 0; font-weight: 700; letter-spacing: -0.5px;">Time
+                    Tracking Assistant</h1>
+                <button id="openSettingsBtn" class="btn btn-secondary"
+                    style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); border: 1px solid var(--border);">⚙️
+                    Settings</button>
+            </div>
+        </header>
+
+        <div class="mic-section">
+            <button id="recordBtn" class="mic-btn pulse-idle">
+                <svg viewBox="0 0 24 24" fill="none" class="mic-icon">
+                    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"
+                        fill="currentColor" />
+                    <path
+                        d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"
+                        fill="currentColor" />
+                </svg>
+            </button>
+            <div id="statusText" class="status-text">Click to Start Recording</div>
+            <div id="transcriptOutput" class="transcript-box hidden"></div>
+        </div>
+
+
+
+        <div class="card">
+            <h2>Your Logs</h2>
+            <div id="logsContainer">
+                <!-- Dynamically injected tables per date go here -->
+            </div>
+
+            <div class="actions">
+                <button id="clearAllBtn" class="btn btn-danger" style="margin-right: auto;">Clear All</button>
+                <button id="syncJiraBtn" class="btn btn-primary" style="margin-right: 0.5rem;">
+                    Push to Jira
+                </button>
+                <button id="exportAllBtn" class="btn btn-secondary">
+                    Export
+                </button>
+            </div>
+        </div>
+
+        <div class="instructions"
+            style="color: var(--text-muted); font-size: 0.85rem; text-align: left; background: transparent; padding: 1rem; margin-top: 1rem; border-radius: 8px; border: 1px dashed var(--border);">
+            <strong style="color: var(--text-main);">Voice command format:</strong>
+            <div
+                style="margin-top: 0.75rem; padding: 0.75rem; background-color: rgba(249, 115, 22, 0.08); border-left: 3px solid #ea580c; border-radius: 0 4px 4px 0; font-family: monospace; font-size: 0.95rem; color: #172B4D;">
+                "I worked on <strong style="color: #ea580c;">[Ticket]</strong> from <strong
+                    style="color: #ea580c;">[Start Time]</strong> to <strong style="color: #ea580c;">[End Time]</strong>
+                <strong style="color: #ea580c;">[Task Description]</strong>."
+            </div>
+            <ul style="margin-top: 0.75rem; padding-left: 1.5rem; line-height: 1.5; margin-bottom: 0;">
+                <li>Name the ticket (e.g., Jira 123)</li>
+                <li>Name the time (e.g., from 8 AM to 9:30 AM)</li>
+                <li>Name the task (e.g., working on the database migration)</li>
+            </ul>
+        </div>
+
+        <div
+            style="text-align: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.8rem;">
+            <strong>Note:</strong> Please ensure you log into Jira to validate your time entries after syncing just to
+            be safe.
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-overlay hidden">
+        <div class="modal-content card">
+            <h2>⚙️ Jira Configuration</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Enter your personal Jira
+                credentials. These are saved securely <strong>only</strong> inside your local web browser and never
+                shared.</p>
+
+            <div class="form-group">
+                <label for="jiraUrlInput">Jira Instance URL</label>
+                <input type="url" id="jiraUrlInput" placeholder="https://yourcompany.atlassian.net">
+            </div>
+            <div class="form-group">
+                <label for="jiraEmailInput">Atlassian Email Address</label>
+                <input type="email" id="jiraEmailInput" placeholder="name@company.com">
+            </div>
+            <div class="form-group">
+                <label for="jiraTokenInput">Atlassian API Token</label>
+                <input type="password" id="jiraTokenInput" placeholder="Paste your API token here">
+                <small style="display: block; margin-top: 6px; font-size: 0.8rem; color: var(--text-muted);">
+                    <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank"
+                        style="color: var(--primary); text-decoration: none; font-weight: 600;">Get your API token here
+                        ↗</a>
+                </small>
+            </div>
+
+            <div class="actions" style="margin-top: 2rem;">
+                <button id="cancelSettingsBtn" class="btn btn-secondary">Cancel</button>
+                <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+
+</html>
